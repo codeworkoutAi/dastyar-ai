@@ -22,6 +22,7 @@ We are in an SEO + CRO improvement phase. The following changes are approved and
    - **نمایش:** در `/blog`، `/blog/:id`، و ادمین پنل — با `<img width={800} height={450} onError={fallback} loading="lazy" />`
    - **ارسال تلگرام:** با `sendPhoto` و **Buffer** (نه URL خارجی — چون تلگرام از IP خودش fetch میکند و ممکن است blocked باشد)
    - **حجم:** هر تصویر WebP حداکثر **۱۰۰KB** (کیفیت ۷۵–۸۲٪، عرض ۸۰۰px)
+7. **RTL User Responses (Mandatory)** — تمام پاسخ‌های ارسالی به کاربر باید کاملاً راست‌به‌چپ (RTL) و خوانا باشند. برای جلوگیری از چپ‌به‌راست شدن خودکار پاراگراف‌ها و بولت‌ها در محیط چت، هر تیتر، پاراگراف و مورد لیست را حتماً با کلمه فارسی شروع کنید (نه با کاراکتر انگلیسی، کد یا backtick) و عبارات انگلیسی یا مسیر فایل‌ها را داخل جمله فارسی قرار دهید.
 
 ### Non-Negotiable Invariants (never change, regardless of phase)
 These are load-bearing. Do not refactor, rename, or "improve" them without explicit written approval from the owner:

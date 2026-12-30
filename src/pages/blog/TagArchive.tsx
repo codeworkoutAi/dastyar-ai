@@ -73,7 +73,7 @@ export function TagArchive({ forcedTag }: { forcedTag?: string } = {}) {
       }
     });
  setLoading(true);
- fetch(`/api/news/tag/${encodeURIComponent(tagName)}`)
+ fetch(`/api/news/tag/${encodeURIComponent(tagName)}?summary=1`)
  .then(res => res.json())
  .then(data => {
  if (Array.isArray(data)) {

@@ -127,7 +127,7 @@ export const AdminNewsTab: React.FC = () => {
   const fetchNews = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/news');
+      const res = await fetch('/api/news?admin=1');
       if (!res.ok) throw new Error('خطا در دریافت لیست مقالات');
       const data = await res.json();
       setNews(data);

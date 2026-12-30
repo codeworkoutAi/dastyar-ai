@@ -13,6 +13,7 @@ interface NewsItem {
   id: number;
   title: string;
   content: string;
+  readingMinutes?: number;
   image?: string;
   createdAt: string;
   tags?: string;
@@ -21,7 +22,8 @@ interface NewsItem {
   description?: string;
 }
 
-const getReadingTime = (text: string) => {
+const getReadingTime = (text: string, readingMinutes?: number) => {
+ if (readingMinutes && readingMinutes > 0) return `${readingMinutes} دقیقه`;
  const words = text.split(/\s+/).length;
  const minutes = Math.max(1, Math.ceil(words / 200));
  return `${minutes} دقیقه`;
@@ -188,26 +190,36 @@ export function Blog() {
  let isMounted = true;
 
  const loadNews = () => {
- fetch('/api/news')
- .then(res => {
- if (!res.ok) throw new Error('خطا در دریافت اخبار');
- return res.json();
- })
- .then(data => {
- if (!isMounted) return;
- if (Array.isArray(data)) {
- setNews(data);
- if (id) {
-  const found = data.find(item => item.id.toString() === id || (item.slug && item.slug === id));
-  if (found) setSelectedPost(found);
-  else setSelectedPost(null);
-  } else {
-  setSelectedPost(null);
-  }
- }
- setLoading(false);
- })
- .catch(err => {
+ const listPromise = fetch('/api/news?summary=1').then(res => {
+  if (!res.ok) throw new Error('خطا در دریافت اخبار');
+  return res.json();
+ });
+
+ const detailPromise = id
+  ? fetch(`/api/news/${encodeURIComponent(id)}`).then(res => (res.ok ? res.json() : null))
+  : Promise.resolve(null);
+
+ Promise.all([listPromise, detailPromise])
+  .then(([data, detail]) => {
+   if (!isMounted) return;
+   if (Array.isArray(data)) {
+    setNews(data);
+   }
+   if (id) {
+    if (detail && detail.id) {
+     setSelectedPost(detail);
+    } else if (Array.isArray(data)) {
+     const found = data.find(item => item.id.toString() === id || (item.slug && item.slug === id));
+     setSelectedPost(found || null);
+    } else {
+     setSelectedPost(null);
+    }
+   } else {
+    setSelectedPost(null);
+   }
+   setLoading(false);
+  })
+  .catch(err => {
  if (!isMounted) return;
  if (attempts < 2) {
  attempts++;
@@ -404,7 +416,7 @@ export function Blog() {
  </div>
  <div className="flex items-center gap-1.5">
  <BookOpen size={16} />
- <span>{getReadingTime(selectedPost.content)}</span>
+ <span>{getReadingTime(selectedPost.content, selectedPost.readingMinutes)}</span>
  </div>
  </div>
  
@@ -800,7 +812,7 @@ export function Blog() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <BookOpen size={14} />
-                  <span>{getReadingTime(item.content)}</span>
+                  <span>{getReadingTime(item.content, item.readingMinutes)}</span>
                 </div>
               </div>
             </div>
